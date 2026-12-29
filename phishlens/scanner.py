@@ -11,8 +11,11 @@ thresholds below without touching the detection logic.
 
 from __future__ import annotations
 
+import html
 import re
+import unicodedata
 from dataclasses import dataclass, field
+from email.utils import parseaddr
 from typing import Optional
 from urllib.parse import urlparse
 
@@ -122,11 +125,89 @@ class ScanResult:
     confidence: str = "low"
 
 
+def strip_controls(value: str) -> str:
+    """Strip/escape C0/C1 control characters so output stays safe to share.
+
+    Phishing samples can contain ESC, BEL, backspace, etc. that would alter
+    a terminal report. We escape them as backslash-x-hex so they print
+    literally instead of being interpreted.
+    """
+    out: list[str] = []
+    for ch in value:
+        code = ord(ch)
+        if code < 0x20 or 0x7F <= code < 0xA0:
+            out.append(f"\\x{code:02X}")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def defang_url(url: str) -> str:
-    """Make a URL non-clickable for safe notes, logs, and reports."""
+    """Make a URL non-clickable for safe notes, logs, and reports.
+
+    Strips control characters first (terminal-escape safety), then defangs
+    the scheme and dots.
+    """
+    url = strip_controls(url)
     defanged = re.sub(r"^https://", "hxxps://", url, flags=re.IGNORECASE)
     defanged = re.sub(r"^http://", "hxxp://", defanged, flags=re.IGNORECASE)
     return defanged.replace(".", "[.]")
+
+
+def defang_host(host: str) -> str:
+    """Defang a hostname for safe display (replaces '.' with '[.'])."""
+    return strip_controls(host).replace(".", "[.]")
+
+
+def normalize_text(text: str) -> str:
+    """Normalize text the way an email client renders it.
+
+    HTML-unescapes, removes zero-width/format characters, and applies NFKC
+    normalization so look-alike/homoglyph obfuscation collapses toward ASCII
+    before keyword matching.
+    """
+    text = html.unescape(text)
+    # Remove zero-width and other format (Cf) characters.
+    text = "".join(
+        ch for ch in text if unicodedata.category(ch) != "Cf"
+    )
+    return unicodedata.normalize("NFKC", text)
+
+
+def extract_domain(value: str) -> str:
+    """Pull the domain portion out of a From / Reply-To value.
+
+    Uses email parsing so display names like "PayPal <x@evil.com>" resolve to
+    the actual addr-spec instead of the first regex match.
+    """
+    _, addr = parseaddr(value.strip())
+    if not addr:
+        # Fall back to the regex for bare addresses.
+        match = EMAIL_PATTERN.search(value.strip())
+        return match.group(1).lower() if match else ""
+    domain = addr.split("@")[-1].lower() if "@" in addr else ""
+    return domain.rstrip(".")
+
+
+def _check_urgency(text: str, findings: list[Finding]) -> None:
+    norm = normalize_text(text).lower()
+    for phrase in URGENCY_PHRASES:
+        if phrase in norm:
+            _add(findings, "urgency_phrase", f"Urgency cue: {phrase}",
+                 WEIGHTS["urgency_phrase"])
+
+
+def _check_credentials(text: str, findings: list[Finding]) -> None:
+    norm = normalize_text(text).lower()
+    hits = [word for word in CREDENTIAL_WORDS if word in norm]
+    if hits:
+        _add(findings, "credential_request",
+             f"Credential-harvesting language: {', '.join(hits)}",
+             WEIGHTS["credential_request"])
+
+
+def _add(findings: list[Finding], signal: str, detail: str, weight: float) -> None:
+    findings.append(Finding(signal=signal, detail=detail, weight=weight))
 
 
 def normalize_url_for_parsing(url: str) -> str:
@@ -134,24 +215,6 @@ def normalize_url_for_parsing(url: str) -> str:
     if url.lower().startswith("www."):
         return f"http://{url}"
     return url
-
-
-def extract_domain(value: str) -> str:
-    """Pull the domain portion out of a From / Reply-To value."""
-    match = EMAIL_PATTERN.search(value.strip())
-    return match.group(1).lower() if match else ""
-
-
-def _add(findings: list[Finding], signal: str, detail: str, weight: float) -> None:
-    findings.append(Finding(signal=signal, detail=detail, weight=weight))
-
-
-def _check_urgency(text: str, findings: list[Finding]) -> None:
-    lower_text = text.lower()
-    for phrase in URGENCY_PHRASES:
-        if phrase in lower_text:
-            _add(findings, "urgency_phrase", f"Urgency cue: {phrase}",
-                 WEIGHTS["urgency_phrase"])
 
 
 def _check_sender_reply_mismatch(sender: str, reply_to: str,
@@ -229,8 +292,8 @@ def _check_credentials(text: str, findings: list[Finding]) -> None:
 
 
 def _check_attachments(text: str, findings: list[Finding]) -> None:
-    lower_text = text.lower()
-    hits = [word for word in ATTACHMENT_LURES if word in lower_text]
+    norm = normalize_text(text).lower()
+    hits = [word for word in ATTACHMENT_LURES if word in norm]
     if hits:
         _add(findings, "attachment_lure",
              f"Attachment lure language: {', '.join(hits)}",
@@ -283,10 +346,10 @@ def format_report(result: ScanResult) -> str:
         f"Classification : {result.classification}",
         f"Risk score     : {result.risk_score} / {MAX_RISK_SCORE}",
         f"Confidence     : {result.confidence}",
-        f"Sender domain  : {result.sender_domain or '(none found)'}",
-        f"Reply-To domain: {result.reply_domain or '(none found)'}",
+        f"Sender domain  : {defang_host(result.sender_domain) or '(none found)'}",
+        f"Reply-To domain: {defang_host(result.reply_domain) or '(none found)'}",
         f"URLs found     : {len(result.domains_seen)}",
-        f"Domains seen   : {', '.join(result.domains_seen) or '(none)'}",
+        f"Domains seen   : {', '.join(defang_host(d) for d in result.domains_seen) or '(none)'}",
         "",
         "FINDINGS:",
     ]

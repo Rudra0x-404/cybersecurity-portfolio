@@ -33,7 +33,9 @@ Signals checked:
 - Attachment lure language (invoice, receipt, overdue, etc.)
 
 URLs are "defanged" (`http` → `hxxp`, `.` → `[.]`) in the output so they are
-never clickable in reports or logs.
+never clickable in reports or logs. Control characters (ESC, BEL, etc.) are
+escaped before printing so terminal reports stay safe. Host names shown in
+reports are also defanged.
 
 ## Install & run
 
@@ -62,7 +64,7 @@ Score: 6
 Why:
 - Found word: suspended
 - Found word: verify
-- Found link: http://evil.example.com
+- Found link: hxxp://evil[.]example[.]com
 ```
 
 ## Safety
@@ -77,8 +79,20 @@ Why:
 - Keyword-based detection, so it can miss cleverly worded phishing and flag
   legitimate urgent mail (false positives).
 - Does not check SPF/DKIM/DMARC, real-time blocklists, or follow redirects.
+- Host normalization is best-effort (urlparse-based); a determined attacker
+  can still obfuscate URLs in ways a real mail client would render but this
+  prototype won't catch. Treat results as a learning aid, not a verdict.
 - Thresholds and weights are tunable constants in `scanner.py` — adjust them
   to match your risk tolerance.
+
+## Security improvements
+
+- Printed URLs and host names are defanged and stripped of control
+  characters (no terminal-escape injection).
+- Sender/Reply-To extraction uses `email.utils.parseaddr` so display names
+  like `"PayPal <x@evil.com>"` resolve to the real address.
+- Keyword checks run on normalized text (HTML-unescaped, zero-width/format
+  characters removed, NFKC normalized) to reduce obfuscation evasion.
 
 ## AI & workflow note
 

@@ -4,6 +4,8 @@ A first-semester-friendly phishing email scanner.
 Uses only: lists, loops, if/else, string methods, input/print.
 """
 
+import re
+
 # Words that often show up in phishing emails.
 DANGER_WORDS = [
     "urgent",
@@ -13,6 +15,26 @@ DANGER_WORDS = [
     "reset",
     "account",
 ]
+
+
+def strip_controls(value: str) -> str:
+    """Strip/escape C0/C1 control characters so output stays safe to share."""
+    out: list[str] = []
+    for ch in value:
+        code = ord(ch)
+        if code < 0x20 or 0x7F <= code < 0xA0:
+            out.append(f"\\x{code:02X}")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def defang_url(url: str) -> str:
+    """Make a URL non-clickable: http -> hxxp, '.' -> '[.]'."""
+    url = strip_controls(url)
+    url = re.sub(r"^https://", "hxxps://", url, flags=re.IGNORECASE)
+    url = re.sub(r"^http://", "hxxp://", url, flags=re.IGNORECASE)
+    return url.replace(".", "[.]")
 
 
 def scan(message):
@@ -33,7 +55,7 @@ def scan(message):
     for part in message.split():
         if part.startswith("http") or part.startswith("www"):
             score = score + 2
-            reasons.append("Found link: " + part)
+            reasons.append("Found link: " + defang_url(part))
 
     # 3. Decide the verdict based on the score.
     if score >= 5:
@@ -75,7 +97,7 @@ def main():
     if reasons:
         print("Why:")
         for reason in reasons:
-            print("-", reason)
+            print("-", strip_controls(reason))
     else:
         print("No warning signs found.")
 
