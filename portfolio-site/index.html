@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abhijeet Duwadi | Cybersecurity Portfolio &amp; Services</title>
+<meta name="description" content="First-semester BCS (Cybersecurity) student portfolio — port scanner, phishing detector, library management system, household dropzone, dev journal, and tech/automation services.">
+<style>
+  /* ===== Design tokens ===== */
+  :root {
+    --bg: #0b0e11;
+    --surface: #13181e;
+    --surface-2: #1a2129;
+    --text: #e8eaed;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;   /* sky */
+    --accent-soft: rgba(56, 189, 248, 0.10);
+    --border: #252d36;
+    --danger: #f87171;
+    --success: #4ade80;
+    --font: -apple-system, BlinkMacSystemText, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --max-width: 980px;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0e11;
+      --surface: #13181e;
+      --surface-2: #1a2129;
+      --text: #e8eaed;
+      --text-muted: #94a3b8;
+      --border: #252d36;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef2f5;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #cbd5e1;
+    --accent: #0ea5e9;
+    --accent-soft: rgba(14, 165, 233, 0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .container { max-width: var(--max-width); margin: 0 auto; padding: 0 16px; }
+
+  /* ===== Header / Nav ===== */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(11, 14, 17, 0.8);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    gap: 16px;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .brand .accent { color: var(--accent); }
+  .nav-links {
+    display: none;
+    gap: 24px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+  .nav-links a.active { color: var(--accent); }
+  .theme-toggle, .menu-toggle {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 1rem;
+  }
+  .theme-toggle:hover, .menu-toggle:hover { background: var(--surface-2); }
+
+  /* ===== Hero ===== */
+  .hero {
+    padding: 72px 16px 48px;
+    text-align: center;
+  }
+  .hero .badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+  }
+  .hero h1 { font-size: 2rem; font-weight: 800; line-height: 1.2; margin-bottom: 16px; letter-spacing: -1px; }
+  .hero h1 .accent { color: var(--accent); }
+  .hero p { color: var(--text-muted); font-size: 1.05rem; max-width: 620px; margin: 0 auto 24px; }
+  .hero-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.1s, opacity 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--accent);
+    color: #001a22;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { opacity: 0.95; text-decoration: none; }
+  .btn-ghost {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .btn-ghost:hover { background: var(--surface); text-decoration: none; }
+
+  /* ===== Sections ===== */
+  section { padding: 56px 16px; }
+  .section-head { text-align: center; margin-bottom: 40px; }
+  .section-head h2 { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; }
+  .section-head h2 .accent { color: var(--accent); }
+  .section-head p { color: var(--text-muted); font-size: 0.98rem; }
+
+  /* ===== Services ===== */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .service-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+  .service-card .icon { font-size: 1.6rem; margin-bottom: 12px; display: inline-block; }
+  .service-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+  .service-card p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; }
+  .service-card ul { list-style: none; color: var(--text-muted); font-size: 0.85rem; margin-top: 10px; }
+  .service-card ul li { margin-bottom: 4px; padding-left: 14px; position: relative; }
+  .service-card ul li::before { content: "›"; position: absolute; left: 0; color: var(--accent); }
+
+  /* ===== Projects ===== */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .project-thumb {
+    background: var(--surface-2);
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .project-body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
+  .project-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .project-tags span {
+    font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--text-muted); background: var(--bg);
+  }
+  .project-body h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .project-body p { color: var(--text-muted); font-size: 0.86rem; margin-bottom: 12px; line-height: 1.5; }
+  .project-footer { margin-top: auto; display: flex; gap: 8px; }
+  .project-footer .btn-sm {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .project-footer .btn-sm:hover { background: var(--surface); text-decoration: none; }
+  .project-footer .btn-sm.primary { background: var(--accent); color: #001a22; border-color: var(--accent); }
+
+  /* ===== Creative Lane ===== */
+  .creative-lane {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .creative-lane h3 { font-size: 1.2rem; margin-bottom: 8px; }
+  .creative-lane p { color: var(--text-muted); margin-bottom: 16px; font-size: 0.95rem; }
+  .creative-lane .placeholder {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+  .creative-lane .placeholder .accent { color: var(--accent); }
+
+  /* ===== Contact ===== */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .contact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    text-align: center;
+  }
+  .contact-card .label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block; }
+  .contact-card .value { font-size: 1rem; word-break: break-all; }
+  .contact-card .value a { color: var(--text); text-decoration: none; }
+  .contact-card .value a:hover { color: var(--accent); }
+
+  /* ===== Footer ===== */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  footer a { color: var(--text-muted); margin: 0 8px; }
+  footer a:hover { color: var(--accent); text-decoration: none; }
+
+  /* ===== Mobile ===== */
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.5rem; }
+    .nav-links { position: absolute; top: 64px; left: 0; right: 0; background: var(--surface);
+                 flex-direction: column; padding: 16px; gap: 12px; border-bottom: 1px solid var(--border);
+                 display: none; }
+    .nav-links.open { display: flex; }
+    .nav-links a { display: block; padding: 6px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="#" class="brand">abhijeet<span class="accent">.dev</span></a>
+    <nav>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#creative">Creative Lane</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <span class="badge">BCS (Cybersecurity) &bull; First-semester portfolio</span>
+    <h1>Hi, I'm <span class="accent">Abhijeet</span> —<br>security student &amp; automation builder.</h1>
+    <p>I build practical, beginner-friendly security and automation tools — port scanners, phishing detectors,
+    library management systems, and household document dropzones — and offer tech &amp; automation services.</p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="container">
+    <div class="section-head">
+      <h2>Tech &amp; <span class="accent">Automation Services</span></h2>
+      <p>Practical help for individuals and small setups. No jargon — just working systems.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <span class="icon">🖥️</span>
+        <h3>Web Design</h3>
+        <p>Clean, dark-themed, single-page sites built with plain HTML/CSS/JS — fast, no frameworks, easy to maintain.</p>
+        <ul>
+          <li>Landing pages</li>
+          <li>Portfolio sites</li>
+          <li>Mobile-responsive</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <span class="icon">🪟</span>
+        <h3>Windows Setup &amp; Hardening</h3>
+        <p>Fresh Windows setup, security hardening, and privacy tweaks for personal and home-office machines.</p>
+        <ul>
+          <li>OS installation</li>
+          <li>Security hardening</li>
+          <li>Privacy settings</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <span class="icon">🗄️</span>
+        <h3>Databases</h3>
+        <p>SQLite and MySQL/MariaDB design and setup — schemas, CRUD, loans/records, and small relational databases.</p>
+        <ul>
+          <li>Schema design</li>
+          <li>CRUD apps</li>
+          <li>MySQL / SQLite</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <span class="icon">⚙️</span>
+        <h3>Routine Automation</h3>
+        <p>Python scripts to automate repetitive household and office tasks — file sorting, reminders, document tracking.</p>
+        <ul>
+          <li>Python automation</li>
+          <li>File &amp; photo workflows</li>
+          <li>Reminder systems</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="container">
+    <div class="section-head">
+      <h2>Featured <span class="accent">Projects</span></h2>
+      <p>Honest, beginner-explainable projects — each with its own README, known limitations, and AI-transparency note.</p>
+    </div>
+    <div class="projects-grid">
+      <article class="project-card">
+        <div class="project-thumb">Screenshot placeholder</div>
+        <div class="project-body">
+          <div class="project-tags"><span>Python</span><span>socket</span><span>Security</span></div>
+          <h3>TCP/IP Port Scanner</h3>
+          <p>Beginner-friendly port scanner (Prototype 1 &amp; 2) using only the standard library. Localhost-safe with ethical disclaimer.</p>
+          <div class="project-footer">
+            <a href="https://github.com/Rudra0x-4004/python-port-scanner" class="btn-sm primary" target="_blank" rel="noopener">Repo</a>
+            <a href="#" class="btn-sm">Readme</a>
+          </div>
+        </div>
+      </article>
+      <article class="project-card">
+        <div class="project-thumb">Screenshot placeholder</div>
+        <div class="project-body">
+          <div class="project-tags"><span>Python</span><span>Phishing</span><span>Detector</span></div>
+          <h3>PhishLens</h3>
+          <p>Phishing-email detector scoring urgency, links, spoofing, and credential language. Modular + simple versions.</p>
+          <div class="project-footer">
+            <a href="https://github.com/Rudra0x-404/phishlens" class="btn-sm primary" target="_blank" rel="noopener">Repo</a>
+            <a href="#" class="btn-sm">Readme</a>
+          </div>
+        </div>
+      </article>
+      <article class="project-card">
+        <div class="project-thumb">Screenshot placeholder</div>
+        <div class="project-body">
+          <div class="project-tags"><span>Python</span><span>Tkinter</span><span>MySQL</span></div>
+          <h3>Library Management System</h3>
+          <p>Desktop CRUD app for books, members, issues/returns, fines, and overdue tracking — Class 12 IP project.</p>
+          <div class="project-footer">
+            <a href="https://github.com/Rudra0x-404/library-management-system" class="btn-sm primary" target="_blank" rel="noopener">Repo</a>
+            <a href="#" class="btn-sm">Readme</a>
+          </div>
+        </div>
+      </article>
+      <article class="project-card">
+        <div class="project-thumb">Screenshot placeholder</div>
+        <div class="project-body">
+          <div class="project-tags"><span>Python</span><span>SQLite</span><span>LLM</span></div>
+          <h3>Household Dropzone</h3>
+          <p>Photo-to-action pipeline: Telegram bot → dedup → Vision LLM → human review → SQLite + .ics reminders.</p>
+          <div class="project-footer">
+            <a href="#" class="btn-sm primary">Repo</a>
+            <a href="#" class="btn-sm">Readme</a>
+          </div>
+        </div>
+      </article>
+      <article class="project-card">
+        <div class="project-thumb">Screenshot placeholder</div>
+        <div class="project-body">
+          <div class="project-tags"><span>Writing</span><span>Journal</span><span>AI</span></div>
+          <h3>Dev Journal</h3>
+          <p>Grounded drafts from notebook to prototype — blueprints, bugs faced, and responsible AI use as a student.</p>
+          <div class="project-footer">
+            <a href="#" class="btn-sm primary">Repo</a>
+            <a href="#" class="btn-sm">Readme</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="creative">
+  <div class="container">
+    <div class="creative-lane">
+      <h3>Creative <span class="accent">Lane</span></h3>
+      <p>Separate lane for my digital ink-sketch art commissions.</p>
+      <div class="placeholder">
+        <p>Coming soon: ink-sketch portfolio &amp; commission inquiries.</p>
+        <p style="margin-top:8px; font-size:0.85rem;">Placeholder link — <a href="#">creative lane</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="container">
+    <div class="section-head">
+      <h2>Contact</h2>
+      <p>Placeholders — replace with your real details when you're ready.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <span class="label">Email</span>
+        <span class="value"><a href="mailto:your@email.com">your@email.com</a></span>
+      </div>
+      <div class="contact-card">
+        <span class="label">GitHub</span>
+        <span class="value"><a href="https://github.com/Rudra0x-404" target="_blank" rel="noopener">github.com/Rudra0x-404</a></span>
+      </div>
+      <div class="contact-card">
+        <span class="label">LinkedIn</span>
+        <span class="value"><a href="https://linkedin.com/in/yourname" target="_blank" rel="noopener">linkedin.com/in/yourname</a></span>
+      </div>
+      <div class="contact-card">
+        <span class="label">WhatsApp</span>
+        <span class="value"><a href="https://wa.me/1234567890" target="_blank" rel="noopener">+1 234 567 890</a></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>© <span id="year"></span> Abhijeet Duwadi. Built with plain HTML/CSS/JS. <br>
+    <a href="#">GitHub</a> &bull; <a href="#">Projects</a> &bull; <a href="#contact">Contact</a></p>
+    <p style="margin-top:8px; font-size:0.75rem; opacity:0.7;">For educational use. Security tools only on networks you own or have permission to test.</p>
+  </div>
+</footer>
+
+<script>
+  // Theme toggle
+  const themeToggle = document.getElementById('themeToggle');
+  const body = document.documentElement;
+  const saved = localStorage.getItem('theme');
+  if (saved) body.setAttribute('data-theme', saved);
+  themeToggle.addEventListener('click', () => {
+    const isDark = !body.getAttribute('data-theme');
+    body.setAttribute('data-theme', isDark ? 'light' : null);
+    localStorage.setItem('theme', isDark ? 'light' : 'dark');
+    themeToggle.textContent = isDark ? '☀️' : '🌙';
+  });
+
+  // Mobile menu
+  const menuToggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
+  menuToggle.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+  });
+
+  // Current year in footer
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Household Dropzone - Python dependencies
+# Standard library only is used by the MVP backend.
+# Uncomment/add these only when you wire up a real Vision LLM or Telegram bot:
+
+# requests   # for HTTP calls to Ollama API or Telegram Bot API
+# python-dotenv  # to load .env automatically (optional)
